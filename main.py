@@ -1,3 +1,10 @@
+"""Fastest divisor-sum sigma(n) for 128-bit inputs.
+
+Sigma is derived from the prime factorization via the multiplicative
+formula prod (p^(e+1)-1)/(p-1). Factorization: primorial-gcd stripping
+of small primes, deterministic Miller-Rabin (Sinclair bases), and
+Pollard-Brent rho with batched gcd. Deterministic output.
+"""
 import os
 from math import gcd, isqrt
 
@@ -25,10 +32,8 @@ def is_prime(n):
         if n % p == 0:
             return n == p
     d = n - 1
-    s = 0
-    while d & 1 == 0:
-        d >>= 1
-        s += 1
+    s = (d & -d).bit_length() - 1
+    d >>= s
     for a in BASES:
         a %= n
         if a == 0:
